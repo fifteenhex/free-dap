@@ -1,0 +1,8 @@
+option('vref_min_mv', type: 'integer', min: 0, max: 5500, value: 3000,
+  description: 'Lowest target VREF the probe drives its pins at, in mV; 0 turns the sense off')
+option('vref_divider', type: 'integer', min: 1, max: 10, value: 1,
+  description: 'VREF reaches PA0 through a divider by this much (1: wired straight)')
+option('clock_test', type: 'integer', min: -1, value: -1,
+  description: 'Build firmware that only runs dap_clock_test() with this delay, for calibration; -1 for the probe')
+option('minichlink', type: 'string', value: '',
+  description: 'minichlink to flash with; ch32fun builds one if left empty')

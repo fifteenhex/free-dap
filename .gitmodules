@@ -1,0 +1,4 @@
+[submodule "platform/ch32x035/subprojects/ch32fun"]
+	path = platform/ch32x035/subprojects/ch32fun
+	url = ../ch32fun.git
+	branch = intern-meson-20261231

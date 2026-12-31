@@ -21,6 +21,10 @@ of the CMSIS-DAP protocol (v1 or v2) is up to the individual platforms.
 Currently RP2040, SAM D11 and SAM D21 implementaitons were updated to support CMSIS-DAP v2.
 Other platforms would be updated if requested or needed by me.
 
+The CH32X035 port (WeAct core board, `platform/ch32x035`) is CMSIS-DAP v2 only.
+It builds with meson and [ch32fun](https://github.com/cnlohr/ch32fun) rather than make,
+and only drives its pins while the target's VREF is there; see its README.
+
 ## Configuration
 
 For complete list of settings see one of the existing configuration file, they are
