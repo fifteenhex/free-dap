@@ -67,6 +67,9 @@ installed, or another one given with `-Dminichlink=`. It flashes through a
 WCH-LinkE, or through the chip's USB bootloader: hold BOOT while plugging
 the board in.
 
+GitHub Actions builds it, as is and in the two variants below, on every
+change to the port or the core (`.github/workflows/ch32x035.yml`).
+
 ## Using it
 
 On Linux the probe needs a udev rule for access without root:

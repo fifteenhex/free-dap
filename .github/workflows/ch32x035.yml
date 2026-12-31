@@ -1,0 +1,84 @@
+name: ch32x035
+
+# Builds the CH32X035 port (platform/ch32x035) with meson and ch32fun; the
+# other platforms have no CI here.
+
+on:
+  push:
+    paths:
+      - 'dap.c'
+      - 'dap.h'
+      - 'platform/ch32x035/**'
+      - '.gitmodules'
+      - '.github/workflows/ch32x035.yml'
+  pull_request:
+    paths:
+      - 'dap.c'
+      - 'dap.h'
+      - 'platform/ch32x035/**'
+      - '.gitmodules'
+      - '.github/workflows/ch32x035.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    # Pinned, so a move of ubuntu-latest cannot break the build unannounced
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: probe
+            options: ''
+          - name: probe-no-vref
+            options: '-Dvref_min_mv=0'
+          - name: clock-test
+            options: '-Dclock_test=1'
+
+    defaults:
+      run:
+        working-directory: platform/ch32x035
+
+    steps:
+      # ch32fun is a submodule of a fork next to this repo (../ch32fun.git)
+      - uses: actions/checkout@v7
+        with:
+          submodules: true
+          persist-credentials: false
+
+      - name: Install the toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            meson ninja-build pkg-config \
+            gcc-riscv64-unknown-elf libnewlib-dev \
+            gcc libc6-dev libusb-1.0-0-dev libudev-dev
+
+      # Warnings fail the firmware build, ch32fun's framework and USB stack
+      # included; minichlink, a host tool, is let off
+      - name: Configure
+        run: meson setup build --cross-file cross/ch32x035.ini -Dwerror=true -Dch32fun:werror=false ${{ matrix.options }}
+
+      - name: Build
+        run: meson compile -C build
+
+      - name: Check minichlink was built
+        if: matrix.name == 'probe'
+        run: test -x build/subprojects/ch32fun/minichlink/minichlink
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: free-dap-ch32x035-${{ matrix.name }}-${{ github.sha }}
+          path: |
+            platform/ch32x035/build/free_dap_ch32x035.elf
+            platform/ch32x035/build/free_dap_ch32x035.bin
+          if-no-files-found: error
